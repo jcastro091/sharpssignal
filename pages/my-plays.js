@@ -5,6 +5,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {getServerUser} from '../lib/authServer';
+import {canViewAlpacaOrders} from '../lib/ownerAlpacaOrders.mjs';
 import {marketLabel} from '../lib/marketDisplay.cjs';
 import {formatAmerican} from '../lib/oddsDisplay.cjs';
 import {gameStart} from '../lib/gameStart.cjs';
@@ -16,7 +17,7 @@ import {startTrackedPlayRefresh} from '../lib/trackedPlayRefresh.cjs';
 export async function getServerSideProps({req,res}) {
   res.setHeader('Cache-Control','private, no-store');const user=await getServerUser(req,res);
   if(!user?.email_confirmed_at)return {redirect:{destination:'/signin?next=%2Fmy-plays',permanent:false}};
-  return {props:{}};
+  return {props:{showMarkets:canViewAlpacaOrders(user)}};
 }
 const money=value=>value==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100);
 const pct=value=>value==null?'—':(value*100).toFixed(1)+'%';
@@ -31,7 +32,7 @@ const clvLabel=row=>Number.isFinite(row.clv_pct)?pct(row.clv_pct):
   row.execution?.clv_status==='close_unavailable'?'Close unavailable':'Not measured';
 
 const trackedDate=value=>{const date=value?new Date(value):null;return date&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date):'Date unavailable';};
-export default function MyPlays() {
+export default function MyPlays({showMarkets}) {
   const [data,setData]=useState(null),[filters,setFilters]=useState({book:'',sport:'',market:'',status:'',source:'',strategy:'',from:'',to:'',tag:'',notes:''}),[error,setError]=useState(''),[loading,setLoading]=useState(true),[refresh,setRefresh]=useState(0),[question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[asking,setAsking]=useState(false),[deleting,setDeleting]=useState(null),[notice,setNotice]=useState(''),[editing,setEditing]=useState(null);
   const background=useRef(false),refreshState=useRef({}),[refreshing,setRefreshing]=useState(false);
   const openedFill = useRef(null);
@@ -71,6 +72,7 @@ export default function MyPlays() {
   const summary=data?.summary;
   return <main className={styles.page}><Head><title>My plays · Sharp Signals</title></Head>
     <div className={styles.top}><Link href="/dashboard">← Sports dashboard</Link><Link href="/bets">Telegram ledger</Link></div>
+    {showMarkets&&<nav className={styles.top} aria-label="My Plays"><Link href="/my-plays" aria-current="page">Sports</Link><Link href="/my-plays/markets">Markets</Link></nav>}
     <header className={styles.header}><div><span className="eyebrow">YOUR PERSONAL TRACK RECORD</span><h1>My plays<span>.</span></h1><p>Your saved slips and verified automated bets, with results by sportsbook, sport and market.</p></div><button className="button-secondary" onClick={()=>setRefresh(x=>x+1)} disabled={loading||asking||Boolean(deleting)||Boolean(editing)}>{loading?'Refreshing…':'Refresh results'}</button></header>
     <p className={styles.notice}>Verified automated bets use actual venue fills, fees and settlement receipts. Manual slips remain self-reported and use your saved odds and verified final-score grades. Paper comparisons are excluded. Records refresh every minute while this page is open.</p>
     <p className="small muted" role="status">{refreshing?'Updating scores…':editing?'Automatic updates paused while you edit notes.':'Auto-refresh on · Every 60 seconds while visible · Updates when you return to this tab.'}</p>
