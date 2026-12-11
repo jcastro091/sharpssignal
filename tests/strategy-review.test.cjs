@@ -14,5 +14,5 @@ test('venue results, overlapping populations and stale evidence stay explicit',(
 
 test('admission hold and exact pinned version are visible without suggesting an account outage',()=>{
  const html=render({generated_at:Date.now()/1000,rows:[],admission_controls:{minimum_independent_games:100,minimum_net_edge:.02,calibration_status:'New orders held: calibration unverified',rows:[{venue:'polymarket_us',strategy:'Independent ML',model_name:'logistic_regression',model_version:'frozen-v1',status:'admission_calibration_unverified'}]}});
- for(const text of ['Moneylines only','100 independent venue games','2.0%','frozen-v1','calibration unverified','open-position management are unchanged'])assert.ok(html.includes(text),text);
+ for(const text of ['Moneylines only','100 independent venue games','2.0 percentage points','frozen-v1','calibration unverified','open-position management are unchanged'])assert.ok(html.includes(text),text);
 });
