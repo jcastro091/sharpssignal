@@ -1,16 +1,26 @@
-import {strategyName} from '../lib/strategyNames.cjs';
+import {configurations} from '../lib/pilotConfiguration.cjs';
 const usd=v=>v==null?'Unknown':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(v));
+const colors={enabled:{background:'#e4f3eb',color:'#18543b'},held:{background:'#fff2d8',color:'#77520a'},unknown:{background:'#edf0f3',color:'#435363'}};
 export default function LivePilotOperations({data}){
  if(!data)return null;
- const age=Date.now()/1000-data.generated_at;
- const current=data.current===true&&Number.isFinite(age)&&age>=0&&age<=180;
- const rows=data.strategy_review?.admission_controls?.rows||[];
- const held=rows.filter(row=>row.new_entries_held===true).length;
+ const summary=configurations(data);
  return <section className="live-pilot-operations" style={{border:'1px solid #d7e5de',borderRadius:16,padding:24,background:'#f5f9f6',margin:'24px 0'}} aria-label="Automated betting status">
-  <h2>Automated betting</h2><p><strong>{current?'Runner heartbeat current':'Runner status needs refresh'}</strong> · {rows.length?`${held} of ${rows.length} configured venue strategies held for new entries`:'Strategy eligibility unavailable'}</p>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:16}}>{Object.entries(data.venues||{}).map(([key,v])=><article key={key} style={{background:'white',padding:16,borderRadius:12}}><h3>{key==='kalshi'?'Kalshi':key==='polymarket_us'?'Polymarket US':key}</h3><p>Cash {usd(v.cash_usd)} · Unit {usd(v.unit_and_caps?.unit_cash)}</p><p>{(v.allowed_strategies||[]).map(r=>strategyName(typeof r==='string'?r:r.strategy)).join(' · ')||'Strategy policy unavailable'}</p></article>)}</div>
-  <p>Review progress, qualification checks and owner decisions now live in Operations. Existing betting limits and safety checks remain enforced.</p>
+  <h2>Automated betting · strategies by venue</h2>
+  <p><strong>{summary.current?'Runner heartbeat current':'Runner status needs refresh'}</strong></p>
+  <p aria-live="polite">{summary.total?<><strong>{summary.total} venue/strategy configurations</strong> · {summary.enabled} entry policies enabled · {summary.held} held{summary.unknown>0?` · ${summary.unknown} awaiting verified status`:''}</>:'Strategy eligibility unavailable'}</p>
+  <p>The same strategy configured on both venues counts twice. Configured means listed in the policy; enabled means its reported entry policy currently allows consideration.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:16}}>{summary.groups.map(group=><article key={group.key} style={{background:'white',padding:16,borderRadius:12,minWidth:0}} aria-label={`${group.name} strategy configurations`}>
+   <h3>{group.name}</h3><p>Cash {usd(group.venue.cash_usd)} · Unit {usd(group.venue.unit_and_caps?.unit_cash)}</p>
+   <p><strong>{group.entries.filter(r=>r.state==='enabled').length} enabled</strong> / {group.entries.length} configured</p>
+   <ul style={{listStyle:'none',padding:0,margin:0}}>{group.entries.map((row,index)=><li key={index} style={{borderTop:'1px solid #e2eae5',padding:'14px 0',overflowWrap:'anywhere'}}>
+    <strong style={{display:'block'}}>{row.name}</strong><span style={{display:'block',margin:'4px 0 8px',color:'#52665c'}}>{row.model}</span>
+    <span style={{...colors[row.state],display:'inline-block',borderRadius:6,padding:'4px 8px',fontSize:13,fontWeight:600}}>{row.status}</span>
+    <p style={{margin:'8px 0 0',fontSize:14}}>{row.reason}</p>
+    {row.model_version&&<details style={{marginTop:8}}><summary>Model version</summary><small>{row.model_version}</small></details>}
+   </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
+  </article>)}</div>
+  <p>Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
   <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness →</a>
-  <p><small>Owner sign-in required. Existing positions continue to be managed; this summary does not place bets.</small></p>
+  <p><small>Owner sign-in required. Research validation continues separately. This summary is read-only and does not place bets or change approvals.</small></p>
  </section>;
 }
