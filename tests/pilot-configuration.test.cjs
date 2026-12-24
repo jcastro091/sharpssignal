@@ -48,3 +48,16 @@ test('rendered venue cards name held models and make counts unambiguous without 
  for(const text of ['5 venue/strategy configurations','3 entry policies enabled','2 held','Kalshi strategy configurations','Polymarket US strategy configurations','gradient boosting','logistic regression','Configured · held','Entry policy enabled','Owner pauses','read-only'])assert.ok(html.includes(text),text);
  assert.doesNotMatch(html,/2 of 5|<button|<form/);
 });
+test('live reader venue blocks override strategy admission and show the reason',()=>{
+ const d=fixture();
+ d.control={enabled_venues:['kalshi']};
+ d.venues.kalshi={effective_enabled:false};
+ d.kalshi_location_verification={state:'expired'};
+ d.venues.polymarket_us={effective_enabled:false,status_reason:'polymarket_order_post_forbidden'};
+ const view=configurations(d,1001);
+ assert.equal(view.enabled,0);assert.equal(view.held,5);
+ assert.match(view.groups[0].entries[0].reason,/expired/);
+ assert.match(view.groups[1].entries[0].reason,/paused/);
+ delete d.kalshi_location_verification;
+ assert.equal(configurations(d,1001).enabled,0);
+});
