@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {configurations}=require('../lib/pilotConfiguration.cjs');
 function fixture(){
- const original=venue=>({venue,category:'strategy',strategy:'C0',version_approved:true,new_entries_held:false,strategy_following_pilot_active:true});
+ const original=venue=>({venue,owner_state:'enabled',policy_selected:true,category:'strategy',strategy:'C0',version_approved:true,new_entries_held:false,strategy_following_pilot_active:true});
  const held=venue=>({...original(venue),category:'filtered_ml',model_name:'gradient_boosting',model_version:'frozen-filter',new_entries_held:true,strategy_following_pilot_active:false,status:'admission_independent_sample_below_minimum'});
- return {current:true,generated_at:1000,venues:{kalshi:{},polymarket_us:{}},strategy_review:{generated_at:1000,all_review_sources_current:true,admission_controls:{rows:[original('kalshi'),held('kalshi'),original('polymarket_us'),held('polymarket_us'),{...original('polymarket_us'),category:'independent_ml',strategy:'Independent ML',model_name:'logistic_regression',model_version:'frozen-independent'}]}}};
+ return {current:true,generated_at:1000,venues:{kalshi:{account_verified:true,effective_enabled:true},polymarket_us:{account_verified:true,effective_enabled:true}},strategy_review:{generated_at:1000,all_review_sources_current:true,admission_controls:{rows:[original('kalshi'),held('kalshi'),original('polymarket_us'),held('polymarket_us'),{...original('polymarket_us'),category:'independent_ml',strategy:'Independent ML',model_name:'logistic_regression',model_version:'frozen-independent'}]}}};
 }
 test('five configured scopes show the three enabled pilots and two held versions per venue',()=>{
  const data=fixture(),before=JSON.stringify(data),s=configurations(data,1001);
@@ -60,4 +60,25 @@ test('live reader venue blocks override strategy admission and show the reason',
  assert.match(view.groups[1].entries[0].reason,/paused/);
  delete d.kalshi_location_verification;
  assert.equal(configurations(d,1001).enabled,0);
+});
+test('connected accounts do not override the owner pause or venue rejection',()=>{
+ const d=fixture();
+ for(const r of d.strategy_review.admission_controls.rows)if(r.venue==='kalshi')r.owner_state='paused';
+ d.venues.polymarket_us.effective_enabled=false;
+ d.venues.polymarket_us.status_reason='polymarket_order_post_forbidden';
+ const v=configurations(d,1001);
+ assert.equal(v.enabled,0);
+ assert.equal(v.groups[0].connection,'Connected');
+ assert.equal(v.groups[0].orders,'Paused by owner');
+ assert.equal(v.groups[1].entries.filter(x=>x.selected).length,3);
+ assert.equal(v.groups[1].orders,'Paused by venue authorization');
+ assert.equal(configurations(d,1300).groups[0].connection,'Connection unknown');
+});
+test('missing switch, policy or account evidence cannot enable a strategy',()=>{
+ for(const field of ['owner_state','policy_selected']){
+  const d=fixture();delete d.strategy_review.admission_controls.rows[0][field];
+  assert.equal(configurations(d,1001).enabled,2);
+ }
+ const d=fixture();delete d.venues.kalshi.account_verified;
+ assert.equal(configurations(d,1001).enabled,2);
 });
