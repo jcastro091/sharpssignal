@@ -6,16 +6,24 @@ export default function LivePilotOperations({data}){
  const summary=configurations(data);
  return <section className="live-pilot-operations" style={{border:'1px solid #d7e5de',borderRadius:16,padding:24,background:'#f5f9f6',margin:'24px 0'}} aria-label="Automated betting status">
   <h2>Automated betting · strategies by venue</h2>
-  <p><strong>{summary.current?'Runner heartbeat current':'Runner status needs refresh'}</strong></p>
+  <p><strong>{summary.current?'Runner heartbeat current':'Runner status needs refresh'}</strong>{summary.current&&<> · Checked {new Date(data.generated_at*1000).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'})} ET</>}</p>
   <p aria-live="polite">{summary.total?<><strong>{summary.total} venue/strategy configurations</strong> · {summary.enabled} entry policies enabled · {summary.held} held{summary.unknown>0?` · ${summary.unknown} awaiting verified status`:''}</>:'Strategy eligibility unavailable'}</p>
-  <p>The same strategy configured on both venues counts twice. Configured means listed in the policy; enabled means its reported entry policy currently allows consideration.</p>
+  <p>Connected means the account read succeeded. A strategy can place new orders only when venue permissions, owner settings and strategy checks all pass.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:16}}>{summary.groups.map(group=><article key={group.key} style={{background:'white',padding:16,borderRadius:12,minWidth:0}} aria-label={`${group.name} strategy configurations`}>
-   <h3>{group.name}</h3><p>Cash {usd(group.venue.cash_usd)} · Unit {usd(group.venue.unit_and_caps?.unit_cash)}</p>
-   <p><strong>{group.entries.filter(r=>r.state==='enabled').length} enabled</strong> / {group.entries.length} configured</p>
+   <h3>{group.name}</h3>
+   <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 12px',alignItems:'baseline',paddingBottom:8}}>
+    <span>Account</span><strong style={{color:group.connected?'#18543b':'#77520a'}}>{group.connection}</strong>
+    <span>New orders</span><strong style={{color:group.orders==='Enabled'?'#18543b':'#77520a'}}>{group.orders}</strong>
+   </div>
+   <p>Cash {usd(group.venue.cash_usd)} · Unit {usd(group.venue.unit_and_caps?.unit_cash)}</p>
+   <p>{summary.evidenceCurrent&&group.entries.every(r=>['enabled','paused'].includes(r.owner_state))&&<span>{group.entries.filter(r=>r.selected).length} selected · </span>}<strong>{group.entries.filter(r=>r.state==='enabled').length} enabled</strong> / {group.entries.length} configured</p>
    <ul style={{listStyle:'none',padding:0,margin:0}}>{group.entries.map((row,index)=><li key={index} style={{borderTop:'1px solid #e2eae5',padding:'14px 0',overflowWrap:'anywhere'}}>
     <strong style={{display:'block'}}>{row.name}</strong><span style={{display:'block',margin:'4px 0 8px',color:'#52665c'}}>{row.model}</span>
     <span style={{...colors[row.state],display:'inline-block',borderRadius:6,padding:'4px 8px',fontSize:13,fontWeight:600}}>{row.status}</span>
+    {row.selected&&row.state==='held'&&<small style={{marginLeft:8}}>Selected</small>}
     <p style={{margin:'8px 0 0',fontSize:14}}>{row.reason}</p>
+    {row.gate&&<small style={{display:'block',marginTop:6}}>{row.gate}</small>}
+    {summary.evidenceCurrent&&Number.isFinite(row.market_stressed_roi)&&<small style={{display:'block',marginTop:6}}>Paper ROI after price stress {(100*row.market_stressed_roi).toFixed(2)}%</small>}
     {row.model_version&&<details style={{marginTop:8}}><summary>Model version</summary><small>{row.model_version}</small></details>}
    </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
   </article>)}</div>
