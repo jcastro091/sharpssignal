@@ -42,10 +42,21 @@ test('missing or unapproved eligibility never grants an enabled label',()=>{
 });
 test('rendered venue cards name held models and make counts unambiguous without trade controls',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');const exports_={};
- vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/LivePilotOperations.js','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText,{exports:exports_,React,Intl,Date,require});
+ function component(name){
+  const target={};
+  const code=ts.transpileModule(fs.readFileSync('components/'+name+'.js','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText;
+  vm.runInNewContext(code,{exports:target,React,Intl,Date,require:path=>path==='./ExecutionParity'?component('ExecutionParity'):require(path)});
+  return target;
+ }
+ exports_.default=component('LivePilotOperations').default;
  const data=fixture();data.generated_at=Date.now()/1000;data.strategy_review.generated_at=data.generated_at;
  const html=renderToStaticMarkup(React.createElement(exports_.default,{data}));
  for(const text of ['5 venue/strategy configurations','3 entry policies enabled','2 held','Kalshi strategy configurations','Polymarket US strategy configurations','gradient boosting','logistic regression','Configured · held','Entry policy enabled','Owner pauses','read-only'])assert.ok(html.includes(text),text);
+ assert.match(html,/awaiting a fresh report/);
+ const week={paper:1,quoted:1,submitted:0,filled:0,misses:[{game:'A at B',side:'A',market:'h2h',reason:'account_not_enabled',models:['original'],at:data.generated_at}]};
+ data.parity={at:data.generated_at,date:'2026-12-23',venues:{polymarket_us:{week,yesterday:week,markets:[]}},cap_replay:[]};
+ const review=renderToStaticMarkup(React.createElement(exports_.default,{data}));
+ for(const phrase of ['paper to live','account not enabled','A at B','Review 1 without a fill','daily spending replay'])assert.ok(review.includes(phrase),phrase);
  assert.doesNotMatch(html,/2 of 5|<button|<form/);
 });
 test('live reader venue blocks override strategy admission and show the reason',()=>{

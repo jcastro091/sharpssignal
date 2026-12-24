@@ -1,3 +1,4 @@
+import ExecutionParity from './ExecutionParity';
 import {configurations} from '../lib/pilotConfiguration.cjs';
 const usd=v=>v==null?'Unknown':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(v));
 const colors={enabled:{background:'#e4f3eb',color:'#18543b'},held:{background:'#fff2d8',color:'#77520a'},unknown:{background:'#edf0f3',color:'#435363'}};
@@ -30,5 +31,6 @@ export default function LivePilotOperations({data}){
   <p>Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
   <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness →</a>
   <p><small>Owner sign-in required. Research validation continues separately. This summary is read-only and does not place bets or change approvals.</small></p>
+  <ExecutionParity report={data.parity} current={summary.current}/>
  </section>;
 }
