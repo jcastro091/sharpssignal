@@ -1,3 +1,5 @@
+import {MarketPaper} from '../../components/LivePilotOperations';
+import {ownerLivePlays} from '../../lib/ownerLivePlaysServer';
 import Head from 'next/head';
 import Link from 'next/link';
 import {getServerUser} from '../../lib/authServer';
@@ -11,7 +13,8 @@ export async function getServerSideProps({req, res}) {
     return {redirect: {destination: '/signin?next=%2Fmy-plays%2Fmarkets', permanent: false}};
   }
   if (!canViewAlpacaOrders(user)) return {notFound: true};
-  return {props: {activity: await ownerAlpacaOrders()}};
+  const [activity, pilot] = await Promise.all([ownerAlpacaOrders(), ownerLivePlays(req,res,user)]);
+  return {props: {activity, paper: pilot?.market_paper ?? null}};
 }
 
 const currency = new Intl.NumberFormat('en-US', {
@@ -25,7 +28,7 @@ function money(value) {
   return value != null && Number.isFinite(Number(value)) ? currency.format(Number(value)) : '—';
 }
 
-export default function MarketsMyPlays({activity}) {
+export default function MarketsMyPlays({activity, paper}) {
   const connected = activity.status === 'connected';
   return <main className={styles.page}>
     <Head><title>Markets · My Plays · Sharp Signals</title></Head>
@@ -62,5 +65,6 @@ export default function MarketsMyPlays({activity}) {
         </table></div>}
       </section>
     </>}
+    <MarketPaper report={paper}/>
   </main>;
 }
