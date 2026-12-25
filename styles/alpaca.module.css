@@ -1,0 +1,12 @@
+.status,.lanes{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.status span,.hint{color:#536864;font-size:13px;line-height:1.6}
+.card{background:white;border:1px solid #dbe5df;border-radius:14px;padding:20px;margin:18px 0;min-width:0}
+.card h2{font-size:20px;margin:0 0 12px}
+.lanes>div{border-top:1px solid #dbe5df;flex:1 1 220px;padding:16px 0 8px}
+.lanes p{margin:6px 0 14px}
+.good,.wait{display:inline-block;border-radius:6px;padding:6px 9px;background:#e0f5eb;color:#106548;font-size:13px;font-weight:600}
+.wait{background:#fff2dc;color:#805419}
+.positive{color:#11654c}.negative{color:#a43535}
+.button,.status select{border:1px solid #c6d8d2;border-radius:8px;padding:9px 14px;background:white;color:#13534a;cursor:pointer}
+.button:disabled{opacity:.5;cursor:default}
+@media(max-width:540px){.card{padding:14px}.lanes>div{flex-basis:100%}}

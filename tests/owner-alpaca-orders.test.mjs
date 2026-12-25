@@ -70,3 +70,24 @@ test('live account flags are independent from read access and buying power', asy
     assert.equal(data.mode, 'live');
   }
 });
+
+test('live view rejects missing auth, paper and non-success responses', async () => {
+  const {liveAccount}=await import('../lib/ownerAlpacaOrders.mjs');
+  assert.equal((await liveAccount(null,()=>assert.fail())).status,'unavailable');
+  for(const response of [Response.json({}, {status:403}),Response.json({mode:'paper',status:'connected'})]){
+    assert.equal((await liveAccount('mock',async()=>response)).status,'unavailable');
+  }
+});
+test('verified session stays server side and no recent-order cutoff applies', async () => {
+  const {liveAccount}=await import('../lib/ownerAlpacaOrders.mjs');
+  const result=await liveAccount('mock',async(url,options)=>{
+    assert.equal(options.headers.Authorization,'Bearer mock');
+    assert.equal(options.cache,'no-store');
+    assert.equal(options.redirect,'error');
+    return Response.json({status:'connected',mode:'live',checked:new Date().toISOString(),
+      worker:{state:'enabled'},history:{fills:Array(125).fill({symbol:'QQQ'})}});
+  });
+  assert.equal(result.history.fills.length,125);
+  assert.equal(result.worker.state,'enabled');
+  assert.ok(!JSON.stringify(result).includes('mock'));
+});
