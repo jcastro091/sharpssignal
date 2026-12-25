@@ -6,9 +6,9 @@ export default function LivePilotOperations({data}){
  if(!data)return null;
  const summary=configurations(data);
  return <section className="live-pilot-operations" style={{border:'1px solid #d7e5de',borderRadius:16,padding:24,background:'#f5f9f6',margin:'24px 0'}} aria-label="Automated betting status">
-  <h2>Automated betting · strategies by venue</h2>
-  <p><strong>{summary.current?'Runner heartbeat current':'Runner status needs refresh'}</strong>{summary.current&&<> · Checked {new Date(data.generated_at*1000).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'})} ET</>}</p>
-  <p aria-live="polite">{summary.total?<><strong>{summary.total} venue/strategy configurations</strong> · {summary.enabled} entry policies enabled · {summary.held} held{summary.unknown>0?` · ${summary.unknown} awaiting verified status`:''}</>:'Strategy eligibility unavailable'}</p>
+  <h2>Automated betting Â· strategies by venue</h2>
+  <p><strong>{summary.current?'Runner heartbeat current':'Runner status needs refresh'}</strong>{summary.current&&<> Â· Checked {new Date(data.generated_at*1000).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'})} ET</>}</p>
+  <p aria-live="polite">{summary.total?<><strong>{summary.total} venue/strategy configurations</strong> Â· {summary.enabled} entry policies enabled Â· {summary.held} held{summary.unknown>0?` Â· ${summary.unknown} awaiting verified status`:''}</>:'Strategy eligibility unavailable'}</p>
   <p>Connected means the account read succeeded. A strategy can place new orders only when venue permissions, owner settings and strategy checks all pass.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:16}}>{summary.groups.map(group=><article key={group.key} style={{background:'white',padding:16,borderRadius:12,minWidth:0}} aria-label={`${group.name} strategy configurations`}>
    <h3>{group.name}</h3>
@@ -16,8 +16,8 @@ export default function LivePilotOperations({data}){
     <span>Account</span><strong style={{color:group.connected?'#18543b':'#77520a'}}>{group.connection}</strong>
     <span>New orders</span><strong style={{color:group.orders==='Enabled'?'#18543b':'#77520a'}}>{group.orders}</strong>
    </div>
-   <p>Cash {usd(group.venue.cash_usd)} · Unit {usd(group.venue.unit_and_caps?.unit_cash)}</p>
-   <p>{summary.evidenceCurrent&&group.entries.every(r=>['enabled','paused'].includes(r.owner_state))&&<span>{group.entries.filter(r=>r.selected).length} selected · </span>}<strong>{group.entries.filter(r=>r.state==='enabled').length} enabled</strong> / {group.entries.length} configured</p>
+   <p>Cash {usd(group.venue.cash_usd)} Â· Unit {usd(group.venue.unit_and_caps?.unit_cash)}</p>
+   <p>{summary.evidenceCurrent&&group.entries.every(r=>['enabled','paused'].includes(r.owner_state))&&<span>{group.entries.filter(r=>r.selected).length} selected Â· </span>}<strong>{group.entries.filter(r=>r.state==='enabled').length} enabled</strong> / {group.entries.length} configured</p>
    <ul style={{listStyle:'none',padding:0,margin:0}}>{group.entries.map((row,index)=><li key={index} style={{borderTop:'1px solid #e2eae5',padding:'14px 0',overflowWrap:'anywhere'}}>
     <strong style={{display:'block'}}>{row.name}</strong><span style={{display:'block',margin:'4px 0 8px',color:'#52665c'}}>{row.model}</span>
     <span style={{...colors[row.state],display:'inline-block',borderRadius:6,padding:'4px 8px',fontSize:13,fontWeight:600}}>{row.status}</span>
@@ -29,8 +29,28 @@ export default function LivePilotOperations({data}){
    </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
   </article>)}</div>
   <p>Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
-  <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness →</a>
+  <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness â†’</a>
   <p><small>Owner sign-in required. Research validation continues separately. This summary is read-only and does not place bets or change approvals.</small></p>
+  <MarketPaper report={data.market_paper}/>
   <ExecutionParity report={data.parity} current={summary.current}/>
+ </section>;
+}
+
+function MarketPaper({report}){
+ const label=r=>r.symbol+' · '+r.family.replaceAll('_',' ').replace('vwap','VWAP');
+ const when=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
+ return <section aria-label="Alpaca paper plays" style={{background:'white',padding:18,borderRadius:12,marginTop:18}}>
+  <h3>Alpaca · Paper plays only</h3>
+  {!report?.leaders?.length?<p>Market evidence unavailable. Live orders unverified.</p>:<>
+   <p>Top three equity strategies by simulated net dollars in the October 15 observation group. Excluded from funded returns. Updated {when(report.asOf)}.</p>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,200px),1fr))',gap:12}}>
+    {report.leaders.map(r=><div key={r.id} style={{borderLeft:'3px solid #7a9d91',paddingLeft:12}}>
+     <strong>{label(r)}</strong><br/>{r.closed} closed · {usd(r.net)} paper
+    </div>)}
+   </div>
+   <details style={{marginTop:16}}><summary>Recent paper entries ({report.recent.length})</summary>
+    {report.recent.map(t=><p key={t.id}>{when(t.at)} · {label(report.leaders.find(r=>r.id===t.lane))} · {t.direction} at {usd(t.price)} · {t.status} {t.net!=null&&usd(t.net)}</p>)}
+   </details>
+  </>}
  </section>;
 }
