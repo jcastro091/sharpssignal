@@ -41,7 +41,7 @@ export default function MarketsMyPlays({activity, paper}) {
       <p>Alpaca ETF orders and account balances.</p>
     </div></header>
     <section className={styles.notice} aria-label="Alpaca strategy readiness">
-      <strong>Alpaca pilot · 0 of 3 enabled for live trading</strong>
+      <strong>Alpaca pilot &middot; 0 of 3 enabled for live trading</strong>
       <p>QQQ and SPY VWAP pullbacks and GLD VWAP reversion remain in simulation.
         Fractional orders and timed exits still need live integration testing.</p>
       <p>{connected && activity.mode === 'live'
