@@ -41,20 +41,20 @@ export default function MarketsMyPlays({activity, paper}) {
       <p>Alpaca ETF orders and account balances.</p>
     </div></header>
     <section className={styles.notice} aria-label="Alpaca strategy readiness">
-      <strong>Alpaca pilot &middot; 0 of 3 enabled for live trading</strong>
-      <p>QQQ and SPY VWAP pullbacks and GLD VWAP reversion remain in simulation.
-        Fractional orders and timed exits still need live integration testing.</p>
+      <strong>Alpaca pilot &middot; QQQ, SPY and GLD</strong>
+      <p>QQQ and SPY use VWAP pullbacks. GLD uses VWAP reversion.
+        Check Telegram Operations for activation and pause alerts. This page does not verify worker status.</p>
       <p>{connected && activity.mode === 'live'
         ? 'Live account linked for viewing. ' + ({
           blocked: 'Alpaca reports a trading restriction.',
           clear: 'No account block reported. Order acceptance is unverified.',
           unknown: 'Trading restrictions could not be verified.',
         })[activity.restrictions]
-        : 'Live account access unverified. Paper results use simulated balances.'}</p>
+        : 'This view has no verified live account feed. Paper results use simulated balances.'}</p>
     </section>
     {!connected && <p role="status" className={styles.notice}>
       {activity.status === 'disconnected'
-        ? 'Alpaca account connection pending.'
+        ? 'Alpaca order history is not connected to this view.'
         : 'Alpaca activity is temporarily unavailable.'}
     </p>}
     {connected && <>
