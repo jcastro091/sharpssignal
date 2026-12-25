@@ -31,6 +31,26 @@ export default function LivePilotOperations({data}){
   <p>Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
   <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness →</a>
   <p><small>Owner sign-in required. Research validation continues separately. This summary is read-only and does not place bets or change approvals.</small></p>
+  <MarketPaper report={data.market_paper}/>
   <ExecutionParity report={data.parity} current={summary.current}/>
+ </section>;
+}
+
+function MarketPaper({report}){
+ const label=r=>r.symbol+' · '+r.family.replaceAll('_',' ').replace('vwap','VWAP');
+ const when=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
+ return <section aria-label="Alpaca paper plays" style={{background:'white',padding:18,borderRadius:12,marginTop:18}}>
+  <h3>Alpaca · Paper plays only</h3>
+  {!report?.leaders?.length?<p>Market evidence unavailable. Live orders unverified.</p>:<>
+   <p>Top three equity strategies by simulated net dollars in the October 15 observation group. Excluded from funded returns. Updated {when(report.asOf)}.</p>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,200px),1fr))',gap:12}}>
+    {report.leaders.map(r=><div key={r.id} style={{borderLeft:'3px solid #7a9d91',paddingLeft:12}}>
+     <strong>{label(r)}</strong><br/>{r.closed} closed · {usd(r.net)} paper
+    </div>)}
+   </div>
+   <details style={{marginTop:16}}><summary>Recent paper entries ({report.recent.length})</summary>
+    {report.recent.map(t=><p key={t.id}>{when(t.at)} · {label(report.leaders.find(r=>r.id===t.lane))} · {t.direction===1?'Long':t.direction===-1?'Short':t.direction} at {usd(t.price)} · {t.status} {t.net!=null&&usd(t.net)}</p>)}
+   </details>
+  </>}
  </section>;
 }
