@@ -40,6 +40,18 @@ export default function MarketsMyPlays({activity, paper}) {
       <h1>Markets<span>.</span></h1>
       <p>Alpaca ETF orders and account balances.</p>
     </div></header>
+    <section className={styles.notice} aria-label="Alpaca strategy readiness">
+      <strong>Alpaca pilot · 0 of 3 enabled for live trading</strong>
+      <p>QQQ and SPY VWAP pullbacks and GLD VWAP reversion remain in simulation.
+        Fractional orders and timed exits still need live integration testing.</p>
+      <p>{connected && activity.mode === 'live'
+        ? 'Live account linked for viewing. ' + ({
+          blocked: 'Alpaca reports a trading restriction.',
+          clear: 'No account block reported. Order acceptance is unverified.',
+          unknown: 'Trading restrictions could not be verified.',
+        })[activity.restrictions]
+        : 'Live account access unverified. Paper results use simulated balances.'}</p>
+    </section>
     {!connected && <p role="status" className={styles.notice}>
       {activity.status === 'disconnected'
         ? 'Alpaca account connection pending.'
@@ -49,6 +61,7 @@ export default function MarketsMyPlays({activity, paper}) {
       <p className={styles.notice}>{activity.mode === 'paper' ? 'Alpaca paper account' : 'Alpaca live account'}</p>
       <section className={styles.metrics} aria-label="Alpaca balances">
         <article><small>Cash</small><strong>{money(activity.cash)}</strong></article>
+        <article><small>Buying power</small><strong>{money(activity.buyingPower)}</strong></article>
         <article><small>Account equity</small><strong>{money(activity.equity)}</strong></article>
       </section>
       <section className={styles.panel}>

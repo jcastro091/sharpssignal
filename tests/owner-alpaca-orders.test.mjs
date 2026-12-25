@@ -54,3 +54,19 @@ test('missing live credentials cannot fall back to paper', async () => {
   });
   assert.deepEqual(result, {status: 'disconnected'});
 });
+
+test('live account flags are independent from read access and buying power', async () => {
+  const live = {MY_PLAYS_ALPACA_MODE: 'live', BROKER_ALPACA_LIVE_KEY_ID: 'test',
+    BROKER_ALPACA_LIVE_SECRET_KEY: 'test', BROKER_ALPACA_LIVE_ACCOUNT_ID: 'expected'};
+  for (const [flags, expected] of [[{}, 'clear'], [{trading_blocked: true}, 'blocked'],
+    [{account_blocked: true}, 'blocked'], [{trade_suspended_by_user: true}, 'blocked'],
+    [{status: 'PENDING'}, 'unknown'], [{account_blocked: null}, 'unknown']]) {
+    const data = await ownerAlpacaOrders(live, async url => Response.json(url.endsWith('/account')
+      ? {id: 'expected', currency: 'USD', status: 'ACTIVE', buying_power: '100.00',
+        account_blocked: false, trading_blocked: false, trade_suspended_by_user: false, ...flags}
+      : []));
+    assert.equal(data.restrictions, expected);
+    assert.equal(data.buyingPower, '100.00');
+    assert.equal(data.mode, 'live');
+  }
+});
