@@ -36,12 +36,12 @@ export default function LivePilotOperations({data}){
  </section>;
 }
 
-function MarketPaper({report}){
+export function MarketPaper({report}){
  const label=r=>r.symbol+' · '+r.family.replaceAll('_',' ').replace('vwap','VWAP');
  const when=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
  return <section aria-label="Alpaca paper plays" style={{background:'white',padding:18,borderRadius:12,marginTop:18}}>
   <h3>Alpaca · Paper plays only</h3>
-  {!report?.leaders?.length?<p>Market evidence unavailable. Live orders unverified.</p>:<>
+  {!report?.leaders?.length?<p>Strategy paper records are unavailable.</p>:<>
    <p>Top three equity strategies by simulated net dollars in the October 15 observation group. Excluded from funded returns. Updated {when(report.asOf)}.</p>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,200px),1fr))',gap:12}}>
     {report.leaders.map(r=><div key={r.id} style={{borderLeft:'3px solid #7a9d91',paddingLeft:12}}>
