@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { withAuthTimeout } from "../lib/authWait";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { supabase } from "../lib/supabaseClient";
@@ -23,6 +24,31 @@ export default function Signup() {
       if (data?.session) router.replace(next);
     });
   }, [next, router]);
+  const [retryAt, setRetryAt] = useState(0);
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = setTimeout(() => setRetryAt(0), Math.max(0, retryAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [retryAt]);
+  async function resend() {
+    if (busy || retryAt || !done) return;
+    setBusy(true);
+    setError("");
+    setRetryAt(Date.now() + 60000);
+    try {
+      const result = await withAuthTimeout(() => supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: buildAuthCallbackUrl(window.location.origin, next) },
+      }));
+      if (result.error) throw result.error;
+      setMessage("If your account still needs confirmation, check your inbox and open the newest link.");
+    } catch {
+      setError("We could not verify the resend. Check your inbox before trying again in a minute.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -64,6 +90,7 @@ export default function Signup() {
         return;
       }
       setDone(true);
+      setRetryAt(Date.now() + 60000);
       setMessage(
         "Confirm your email to open your free dashboard. Selections and updates arrive after a minimum 30-minute delay. You can upgrade through Stripe and connect Telegram from your dashboard.",
       );
@@ -101,6 +128,16 @@ export default function Signup() {
             <div className="success-message" role="status">
               {message}
             </div>
+            <p>Check {email.trim().toLowerCase()} and your spam folder. Open the newest link in this browser.</p>
+            {error && <p role="alert" className="error-message">{error}</p>}
+            <button type="button" disabled={busy || !!retryAt} onClick={resend}>
+              {busy ? "Requesting�" : retryAt ? "Resend available in a minute" : "Resend confirmation email"}
+            </button>
+            <button type="button" disabled={busy} onClick={() => {
+              setDone(false);
+              setPassword("");
+              setError("");
+            }}>Correct email address</button>
             <Link className="button-primary" href={next}>
               I confirmed my email — open my dashboard →
             </Link>

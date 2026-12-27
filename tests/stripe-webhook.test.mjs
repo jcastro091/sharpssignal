@@ -498,5 +498,22 @@ await test("missing item evidence does not block canceled or past-due revocation
     assert.equal((await row()).current_period_end, null);
   }
 });
+await test("offline Sports signup, confirmation, checkout, SQL access and cancellation", async () => {
+  await reset();
+  const session = await require("./member-journey.cjs")(owner);
+  const event = freshEvent();
+  event.data.object.metadata = session.metadata;
+  subscription.metadata = session.subscription_data.metadata;
+  assert.equal(await row(), undefined);
+  await deliver(event);
+  assert.equal((await row()).user_id, owner);
+  assert.equal((await row()).entitlement_active, true);
+  subscription.cancel_at_period_end = true;
+  await deliver(update());
+  assert.equal((await row()).entitlement_active, true);
+  subscription.status = "canceled";
+  await deliver(update("evt_end", 102, "customer.subscription.deleted"));
+  assert.equal((await row()).entitlement_active, false);
+});
 await db.close();
 console.log(`${count} webhook/SQL tests passed`);
