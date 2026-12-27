@@ -111,10 +111,10 @@ export default function Signup() {
         <p>
           Create your free account, confirm your email, and open your dashboard.
           Follow selections and results with a minimum 30-minute delay. Upgrade through Stripe
-          whenever you’re ready for real-time access and Telegram alerts.
+          whenever youâ€™re ready for real-time access and Telegram alerts.
         </p>
         <div className="auth-note">
-          Free account · No card required
+          Free account Â· No card required
         </div>
       </div>
       <section className="auth-card">
@@ -131,7 +131,7 @@ export default function Signup() {
             <p>Check {email.trim().toLowerCase()} and your spam folder. Open the newest link in this browser.</p>
             {error && <p role="alert" className="error-message">{error}</p>}
             <button type="button" disabled={busy || !!retryAt} onClick={resend}>
-              {busy ? "Requesting�" : retryAt ? "Resend available in a minute" : "Resend confirmation email"}
+              {busy ? "Requesting..." : retryAt ? "Resend available in a minute" : "Resend confirmation email"}
             </button>
             <button type="button" disabled={busy} onClick={() => {
               setDone(false);
@@ -139,7 +139,7 @@ export default function Signup() {
               setError("");
             }}>Correct email address</button>
             <Link className="button-primary" href={next}>
-              I confirmed my email — open my dashboard →
+              I confirmed my email â€” open my dashboard â†’
             </Link>
           </>
         ) : (
@@ -175,7 +175,7 @@ export default function Signup() {
               </button>
             </div>
             <fieldset>
-              <legend>I’m interested in</legend>
+              <legend>Iâ€™m interested in</legend>
               <div className="interest-options">
                 {["sports", "markets"].map((x) => (
                   <label key={x}>
@@ -206,7 +206,7 @@ export default function Signup() {
               </p>
             )}
             <button className="button-primary full-width" disabled={busy}>
-              {busy ? "Creating account…" : "Create account ↗"}
+              {busy ? "Creating accountâ€¦" : "Create account â†—"}
             </button>
           </form>
         )}
