@@ -110,3 +110,15 @@ test("article evidence has the documented sequence without fabricated price or o
     ),
   );
 });
+test("free sports funnel labels survive sanitization and signup stays distinct",()=>{
+ const home=require('node:fs').readFileSync('pages/index.js','utf8');
+ for(const [target,path] of [['home_sports_free','/signup'],['home_sports_preview','/picks-preview'],['home_sports_proof','/verification']]){
+   assert.ok(home.includes('href="'+path+'" data-track="'+target+'"'));
+   const event=cleanEvent({event_name:'site_click',page_path:'/',metadata:{target,destination:path}});
+   assert.equal(event.metadata.target,target);
+   assert.equal(event.metadata.destination,path);
+ }
+ assert.equal(cleanEvent({event_name:'signup_click',page_path:'/'}).event_name,'signup_click');
+ assert.match(home,/minimum 30-minute delay/);
+ assert.doesNotMatch(home,/PickPricing/);
+});

@@ -1,4 +1,3 @@
-import PickPricing from "../components/PickPricing";
 import SignalProcess from '../components/SignalProcess';
 import Head from "next/head";
 import Link from "next/link";
@@ -16,23 +15,22 @@ export default function Home() {
       <main className="brand-page">
         <section className="brand-hero">
           <div className="hero-copy">
-            <span className="eyebrow">SPORTS PICKS. CLEAR PRICES. TRACKED RESULTS.</span>
+            <span className="eyebrow">FREE SPORTS DASHBOARD</span>
             <h1>
-              Less noise.
+              Check the price.
               <br />
-              <span>More signal.</span>
+              <span>Track the result.</span>
             </h1>
             <p>
-              Know the play. See the price. Follow the result.
-              SharpsSignal brings sports selections, sportsbook odds and
-              graded outcomes into one clear view. Start free, then upgrade
-              for real-time access and Sports alerts on Telegram.
+              Follow sports selections from the first recorded odds to the final
+              score. See the sportsbook, timestamp and outcome together. Some days
+              no selection qualifies. Simulated records are labeled.
             </p>
             <div className="hero-actions">
-              <Link className="button-primary" href="/signup">
-                Find your signal <span>↗</span>
+              <Link className="button-primary" href="/signup" data-track="home_sports_free">
+                Start free <span>↗</span>
               </Link>
-              <Link className="button-secondary" href="/picks-preview">
+              <Link className="button-secondary" href="/picks-preview" data-track="home_sports_preview">
                 Explore the preview
               </Link>
             </div>
@@ -113,11 +111,11 @@ export default function Home() {
               attestation standards.
             </p>
           </div>
-          <Link className="button-secondary" href="/verification">
+          <Link className="button-secondary" href="/verification" data-track="home_sports_proof">
             How verification works ↗
           </Link>
         </section>
-      <PickPricing />
+
       </main>
     </>
   );
