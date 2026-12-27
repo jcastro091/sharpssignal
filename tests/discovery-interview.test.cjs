@@ -39,7 +39,8 @@ test('free Sports only, affirmative checkboxes, account binding, no reactivation
     };
   }};
   for(const identity of [{...user,user_metadata:{interests:['markets']}},{...user,app_metadata:{qa_test:true}},
-    {...user,email:'qa@example.invalid'},{...user,email:'sharpssignal@gmail.com'}])
+    {...user,email:'qa@example.invalid'},{...user,email:'sharpssignal@gmail.com'},
+    {...user,email:'Sharps.Signal+dashboard@gmail.com'},{...user,email:'jcastro091+study@googlemail.com'}])
     assert.equal((await call({db,identity,body:optIn}))[0],403);
   paid=true;
   assert.equal((await call({db,body:optIn}))[0],403);
