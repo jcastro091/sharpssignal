@@ -56,7 +56,7 @@ test('SQL privacy, timestamp, uniqueness and withdrawal',async()=>{
   const db=new PGlite();
   try{
     await db.exec("create role anon;create role authenticated;create role service_role bypassrls; create schema auth;create table auth.users(id uuid primary key);insert into auth.users values ('"+uuid+"');");
-    await db.exec(fs.readFileSync('supabase/migrations/20261227214000_discovery_interview_consent.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261227212935_discovery_interview_consent.sql','utf8'));
     for(const role of ['anon','authenticated']){
       await db.exec('set role '+role);
       await assert.rejects(db.query('select * from discovery_interview_consent'),/permission denied/);
