@@ -109,6 +109,15 @@ export default function Analytics() {
               </div>
             </section>
             <GrowthLifecycleReport data={data.lifecycle}/>
+            <h2>First week after email confirmation</h2>
+            <p>New accounts with measurable acquisition only. A verified record view counts as activation. A return requires a different record on days 5–7. These observations cannot establish marketing consent or voluntary return.</p>
+            {data.lifecycle?.preview?.measurable ? (
+              <ul>
+                <li>{data.lifecycle.preview.measurable} confirmed accounts with attribution</li>
+                <li>{data.lifecycle.preview.eligible48 ? data.lifecycle.preview.activated48 + " of " + data.lifecycle.preview.eligible48 + " activated within 48 hours" : "No complete 48-hour windows"}</li>
+                <li>{data.lifecycle.preview.eligible7 ? data.lifecycle.preview.returned5to7 + " of " + data.lifecycle.preview.eligible7 + " early activations returned on days 5–7" : "No eligible completed return windows"}</li>
+              </ul>
+            ) : <p>{data.lifecycle?.preview ? "No measurable confirmed signups in this interval. Activation and return rates are unknown." : "Account or activity data unavailable."}</p>}
             <h2>What signed-in customers use</h2>
             <p>{data.lifecycle?.account_usage?.coverage}</p>
             <p>{data.lifecycle?.account_usage?.observed_accounts ?? "Unavailable"} observed customer accounts</p>

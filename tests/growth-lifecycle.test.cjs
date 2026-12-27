@@ -267,3 +267,14 @@ test("signup-week boundaries use Monday in New York across daylight savings", ()
   assert.equal(signupWeek("2026-11-02T04:30:00Z"), "2026-10-26");
   assert.equal(signupWeek("2026-11-02T05:00:00Z"), "2026-11-02");
 });
+test('onboarding measures only mature windows and distinct records after confirmation',()=>{
+ const t=created+1000;
+ const events=[action(t+500),action(t+4*day,'b')];
+ assert.deepEqual(report(events).preview,{measurable:1,eligible48:1,activated48:1,eligible7:1,returned5to7:1});
+ assert.equal(report(events,{}, {now:t+3*day}).preview.eligible7,0);
+ assert.equal(report([action(t+500),action(t+5*day)]).preview.returned5to7,0);
+ assert.equal(report([action(t+2*day)]).preview.activated48,0);
+ assert.equal(report([action(t+500),action(t+7*day,'b')]).preview.returned5to7,0);
+ assert.equal(report(events,{statuses:{...statuses,activity:'partial'}}).preview,null);
+ assert.equal(report(events,{accounts:[account('account-1',{acquisition:null})]}).preview.measurable,0);
+});
