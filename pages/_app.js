@@ -9,6 +9,7 @@ import FunnelTracker from "../components/FunnelTracker";
 import AnalyticsConsent from "../components/AnalyticsConsent";
 
 function MyApp({ Component, pageProps }) {
+  if (Component.standalone) return <Component {...pageProps} />;
   return (
     <>
       <GA />
