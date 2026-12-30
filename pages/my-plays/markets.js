@@ -1,3 +1,4 @@
+import {strategyStatus} from '../../lib/strategyStatus.mjs';
 import {useEffect, useState} from 'react';
 import {useRouter} from 'next/router';
 import {createPagesServerClient} from '@supabase/auth-helpers-nextjs';
@@ -66,7 +67,7 @@ export default function MarketsMyPlays({activity:a,paper}) {
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};
   },[router,a.checked]);
   const connected=a.status==='connected';
-  const state=expired?'stale':a.worker?.state;
+  const {lanes,count}=strategyStatus(a,expired);
   const history=a.history;
   const rows=history?.fills?.filter(r=>!filter||r.symbol===filter);
   const symbols=[...new Set(history?.fills?.map(r=>r.symbol))].sort();
@@ -75,12 +76,12 @@ export default function MarketsMyPlays({activity:a,paper}) {
   const total=history?.realized!=null && a.unrealized!=null ? Number(history.realized)+Number(a.unrealized):null;
   return <main className={styles.page}>
     <Head><title>Markets · My Plays · Sharp Signals</title></Head>
-    <nav className={styles.top} aria-label="My Plays">
+    <nav className={styles.playTabs} aria-label="My Plays">
       <Link href="/my-plays">Sports</Link>
       <Link href="/my-plays/markets" aria-current="page">Markets</Link>
     </nav>
     <header className={styles.header}><div>
-      <h1>Markets<span>.</span></h1>
+      <h1>My Plays · Markets<span>.</span></h1>
       <p>Alpaca US · Live brokerage account</p>
     </div><button className={css.button} disabled={busy} onClick={()=>router.reload()}>{busy?'Updating…':'Refresh'}</button></header>
     <div role="status" className={css.status}>
@@ -90,6 +91,14 @@ export default function MarketsMyPlays({activity:a,paper}) {
     </div>
     {!connected ? <p className={styles.notice}>Live balances, strategy status and trades could not be verified. Paper activity is separate.</p> : <>
       {a.blocked && <p className={styles.notice}>Alpaca reports an account restriction or incomplete trading permissions.</p>}
+      <section className={css.card}>
+        <h2>Live strategies · {count===null?'Status unverified':count+' of 3 enabled'}</h2>
+        <div className={css.lanes}>{lanes.map(({symbol:s,state})=><div key={s}>
+          <strong>{s}</strong><p>{label(s)}</p>
+          <span className={state==='enabled'?css.good:css.wait}>{states[state]||states.unknown}</span>
+        </div>)}</div>
+        <p className={css.hint}>{a.worker?.heartbeat?'Worker checked '+when(a.worker.heartbeat):'No worker heartbeat recorded.'} Enabled strategies still need a qualifying signal and risk approval.</p>
+      </section>
       <section className={styles.metrics} aria-label="Live account balances and performance">
         <article><small>Account equity</small><strong>{money(a.equity)}</strong></article>
         <article><small>Cash</small><strong>{money(a.cash)}</strong></article>
@@ -100,14 +109,7 @@ export default function MarketsMyPlays({activity:a,paper}) {
       </section>
       <p className={css.hint}>Account-wide trading results before fees. Realized P&amp;L matches the oldest shares first. Open P&amp;L uses Alpaca marks. Deposits and withdrawals are excluded.</p>
       {!!history?.unmatched?.length && <p className={styles.notice}>Share counts do not reconcile for {history.unmatched.join(', ')}. Realized and total P&amp;L are withheld.</p>}
-      <section className={css.card}>
-        <h2>Automated strategies</h2>
-        <div className={css.lanes}>{['QQQ','SPY','GLD'].map(s=><div key={s}>
-          <strong>{s}</strong><p>{label(s)}</p>
-          <span className={state==='enabled'?css.good:css.wait}>{states[state]||states.unknown}</span>
-        </div>)}</div>
-        <p className={css.hint}>{a.worker?.heartbeat?'Worker checked '+when(a.worker.heartbeat):'No worker heartbeat recorded.'} Enabled strategies still need a qualifying signal and risk approval.</p>
-      </section>
+
       <section className={css.card}><h2>Open positions</h2>
         <Grid rows={a.positions} empty="No open positions." headers={['Symbol','Shares','Average entry','Latest price','Market value','Open P&L']}
           render={r=><><td>{r.symbol}</td><td>{r.qty}</td><td>{money(r.avg_entry_price)}</td><td>{money(r.current_price)}</td><td>{money(r.market_value)}</td><td><Gain value={r.unrealized_pl}/></td></>}/>

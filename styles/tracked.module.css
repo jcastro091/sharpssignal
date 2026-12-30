@@ -37,3 +37,8 @@
 .betAmounts>span{display:flex;flex-direction:column;gap:3px}
 .betAmounts>span>span{font-size:12px;color:#52706b}
 .betAmounts strong{font-size:16px}
+
+.playTabs{display:inline-flex;gap:4px;margin:20px 0 8px;padding:4px;background:#e7efea;border-radius:12px}
+.playTabs a{padding:11px 24px;font-weight:650;color:#184b41;border-radius:9px;text-decoration:none}
+.playTabs a[aria-current=page]{background:#105a4b;color:white}
+.playTabs a:hover:not([aria-current]){background:white}
