@@ -1,4 +1,4 @@
-import {strategyStatus} from '../../lib/strategyStatus.mjs';
+import {strategyStatus, strategyHeading} from '../../lib/strategyStatus.mjs';
 import {useEffect, useState} from 'react';
 import {useRouter} from 'next/router';
 import {createPagesServerClient} from '@supabase/auth-helpers-nextjs';
@@ -67,7 +67,8 @@ export default function MarketsMyPlays({activity:a,paper}) {
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};
   },[router,a.checked]);
   const connected=a.status==='connected';
-  const {lanes,count}=strategyStatus(a,expired);
+  const status=strategyStatus(a,expired);
+  const {lanes}=status;
   const history=a.history;
   const rows=history?.fills?.filter(r=>!filter||r.symbol===filter);
   const symbols=[...new Set(history?.fills?.map(r=>r.symbol))].sort();
@@ -92,7 +93,7 @@ export default function MarketsMyPlays({activity:a,paper}) {
     {!connected ? <p className={styles.notice}>Live balances, strategy status and trades could not be verified. Paper activity is separate.</p> : <>
       {a.blocked && <p className={styles.notice}>Alpaca reports an account restriction or incomplete trading permissions.</p>}
       <section className={css.card}>
-        <h2>Live strategies · {count===null?'Status unverified':count+' of 3 enabled'}</h2>
+        <h2>{strategyHeading(status)}</h2>
         <div className={css.lanes}>{lanes.map(({symbol:s,state})=><div key={s}>
           <strong>{s}</strong><p>{label(s)}</p>
           <span className={state==='enabled'?css.good:css.wait}>{states[state]||states.unknown}</span>
