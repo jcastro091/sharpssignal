@@ -20,3 +20,23 @@ test('only Markets includes the Alpaca paper panel',()=>{
   assert.doesNotMatch(readFileSync('components/LivePilotOperations.js','utf8'),/<MarketPaper /);
   assert.match(readFileSync('pages/my-plays/markets.js','utf8'),/<MarketPaper /);
 });
+
+import {strategyHeading} from '../lib/strategyStatus.mjs';
+const closed={...account,worker:{...account.worker,market_closed:true,state:'last_enabled',heartbeat:'2026-12-29T21:59:19Z'}};
+test('verified market closure shows configured symbols and exact wording',()=>{
+  const status=strategyStatus(closed);
+  assert.equal(strategyHeading(status),'Market closed · 3 of 3 strategies enabled');
+  assert.ok(status.lanes.every(l=>l.state==='enabled'));
+  assert.equal(strategyHeading(strategyStatus({...closed,worker:{...closed.worker,enabled_symbols:['SPY']}})),
+    'Market closed · 1 of 3 strategies enabled');
+  assert.equal(strategyHeading(strategyStatus(account)),'Live strategies · 3 of 3 enabled');
+});
+test('closure cannot override pauses, restrictions, stale account data or a missing clock',()=>{
+  for(const state of ['paused','daily_stop','stale','unknown','restricted']){
+    assert.equal(strategyStatus({...closed,worker:{...closed.worker,state}}).marketClosed,false);
+  }
+  assert.equal(strategyStatus(closed,true).count,null);
+  assert.equal(strategyStatus({...closed,blocked:true}).count,0);
+  assert.equal(strategyStatus({...closed,worker:{...closed.worker,market_closed:false}}).count,null);
+  assert.equal(strategyStatus({...closed,worker:{...closed.worker,heartbeat:null}}).count,null);
+});
