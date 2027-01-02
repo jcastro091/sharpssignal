@@ -127,3 +127,18 @@ test('negative stress is research only when current admission permits net positi
  for(const roi of [0,-.01,null,undefined]){row.market_evidence.h2h.roi=roi;assert.equal(enabled(),false);}
 });
 
+
+test('Kalshi reports zero to three markets using independent decisions',()=>{
+ const d=fixture(),a=d.strategy_review.admission_controls,r=a.rows[0];
+ a.require_positive_stressed_roi=false;
+ r.market_status={};r.market_evidence={};
+ const view=()=>configurations(d,1001).groups.find(g=>g.key==='kalshi').entries.find(x=>!x.model_name);
+ let n=0;
+ for(const m of ['h2h','spreads','totals']){
+   assert.equal(view().status,n+' of 3 markets enabled');
+   r.market_status[m]='admission_strategy_following_ready_quote_safety_still_required';
+   r.market_evidence[m]={settled:20,roi:.0019};n++;
+ }
+ assert.equal(view().status,'3 of 3 markets enabled');
+ r.owner_state='paused';assert.equal(view().markets.some(x=>x.enabled),false);
+});
