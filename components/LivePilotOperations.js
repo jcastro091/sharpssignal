@@ -24,7 +24,18 @@ export default function LivePilotOperations({data}){
     {row.selected&&row.state==='held'&&<small style={{marginLeft:8}}>Selected</small>}
     <p style={{margin:'8px 0 0',fontSize:14}}>{row.reason}</p>
     {row.gate&&<small style={{display:'block',marginTop:6}}>{row.gate}</small>}
-    {summary.evidenceCurrent&&Number.isFinite(row.market_stressed_roi)&&<small style={{display:'block',marginTop:6}}>Paper ROI after price stress {(100*row.market_stressed_roi).toFixed(2)}%</small>}
+    {row.markets?.length>0&&<div style={{marginTop:10}}>
+      {row.markets.map(m=><div key={m.market} style={{padding:'8px 0',borderTop:'1px solid #e2eae5'}}>
+        <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:4,fontSize:14}}>
+          <strong>{m.label}</strong><strong style={{color:m.enabled?'#18543b':'#77520a'}}>{m.why}</strong>
+        </div>
+        {m.proof?.stress_cents===1&&<small style={{display:'block',lineHeight:1.7}}>
+          {m.proof.settled} settled{m.proof.settled<10?' (small sample)':''}
+          <br/>Paper ROI {stressPct(m.proof.roi)} · +1¢ gate {stressPct(m.proof.stressed_roi)} · +2¢ research {stressPct(m.proof.research_roi_2c)}
+        </small>}
+      </div>)}
+    </div>}
+    {!row.markets?.length&&summary.evidenceCurrent&&Number.isFinite(row.market_stressed_roi)&&<small style={{display:'block',marginTop:6}}>Paper ROI after price stress {(100*row.market_stressed_roi).toFixed(2)}%</small>}
     {row.model_version&&<details style={{marginTop:8}}><summary>Model version</summary><small>{row.model_version}</small></details>}
    </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
   </article>)}</div>
@@ -54,3 +65,5 @@ export function MarketPaper({report}){
   </>}
  </section>;
 }
+
+function stressPct(value){return Number.isFinite(value)?(100*value).toFixed(2)+'%':'Unavailable'}

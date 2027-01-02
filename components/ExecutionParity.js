@@ -40,7 +40,7 @@ export default function ExecutionParity({report,current}){
  return <section style={{marginTop:24}} aria-label="Price value paper and live comparison">
   <h3>Price value · paper to live</h3>
   <p>Seven complete days through {report.date} ET · Updated {stamp(report.at)} ET</p>
-  <p>Each venue selection counts once across models. The comparison includes paper spreads and totals. Live policy currently allows moneylines only.</p>
+  <p>Each venue selection counts once across models. The comparison includes paper spreads and totals. Polymarket evaluates each market separately. Kalshi is moneyline only.</p>
   <div style={grid}>{Object.entries(report.venues).map(([k,v])=><Venue key={k} name={k} details={v}/>)}</div>
   <p><small>Paper uses the first matched venue quote per selection and reports units. The order simulation uses submitted quantities, maximum reserved cost and official Polymarket outcomes, including rejected attempts. Actual results use settled fills. A dash means no graded result. Historical controls varied.</small></p>
   <details style={tile}><summary style={{cursor:'pointer',fontWeight:600}}>Polymarket daily spending replay</summary>
