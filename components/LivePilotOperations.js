@@ -31,7 +31,7 @@ export default function LivePilotOperations({data}){
         </div>
         {m.proof?.stress_cents===1&&<small style={{display:'block',lineHeight:1.7}}>
           {m.proof.settled} settled{m.proof.settled<10?' (small sample)':''}
-          <br/>Paper ROI {stressPct(m.proof.roi)} · +1¢ gate {stressPct(m.proof.stressed_roi)} · +2¢ research {stressPct(m.proof.research_roi_2c)}
+          <br/>Paper ROI {stressPct(m.proof.roi)} Â· +1Â¢ gate {stressPct(m.proof.stressed_roi)} Â· +2Â¢ research {stressPct(m.proof.research_roi_2c)}
         </small>}
       </div>)}
     </div>}

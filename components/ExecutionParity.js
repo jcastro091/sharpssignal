@@ -27,7 +27,7 @@ function Venue({name,details}){
     <div>{words(m.reason)}</div><small>{m.models.map(words).join(' · ')}</small>
    </li>)}</ol>
   </details>
-  <details style={{marginTop:12}}><summary style={{cursor:'pointer'}}>Price stress by market · full history</summary>
+  <details style={{marginTop:12}}><summary style={{cursor:'pointer'}}>Price stress by market · full history (+2¢ research)</summary>
    {details.markets.map(r=><p key={r.market+r.model}>{market(r.market)} · {words(r.model)} · {r.count} graded · <strong>{Number.isFinite(r.stress)?(r.stress*100).toFixed(2)+'%':'Unknown'}</strong></p>)}
    {name==='kalshi'&&<small>Kalshi grading can use game scores as a proxy for contract outcomes.</small>}
   </details>
