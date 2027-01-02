@@ -116,3 +116,14 @@ test('sport research is matched by exact model, stays read-only and expires',()=
  report.rows[0].model_version='other';
  assert.equal(entry(1000).research.length,0);
 });
+
+test('negative stress is research only when current admission permits net positive ROI',()=>{
+ const d=fixture(),a=d.strategy_review.admission_controls,row=a.rows[2];
+ a.require_positive_stressed_roi=false;
+ row.market_status={h2h:'admission_strategy_following_ready_quote_safety_still_required'};
+ row.market_evidence={h2h:{roi:.01,settled:30,stressed_roi:-.01,stress_cents:1}};
+ const enabled=()=>configurations(d,1001).groups.find(g=>g.key==='polymarket_us').entries.find(r=>r.strategy==='C0'&&!r.model_name).markets[0].enabled;
+ assert.equal(enabled(),true);
+ for(const roi of [0,-.01,null,undefined]){row.market_evidence.h2h.roi=roi;assert.equal(enabled(),false);}
+});
+

@@ -31,7 +31,7 @@ export default function LivePilotOperations({data}){
         </div>
         {m.proof?.stress_cents===1&&<small style={{display:'block',lineHeight:1.7}}>
           {m.proof.settled} settled{m.proof.settled<10?' (small sample)':''}
-          <br/>Paper ROI {stressPct(m.proof.roi)} · +1¢ gate {stressPct(m.proof.stressed_roi)} · +2¢ research {stressPct(m.proof.research_roi_2c)}
+          <br/>After-fee paper ROI {stressPct(m.proof.roi)} · +1¢ research {stressPct(m.proof.stressed_roi)} · +2¢ research {stressPct(m.proof.research_roi_2c)}
         </small>}
       </div>)}
     </div>}
@@ -40,7 +40,7 @@ export default function LivePilotOperations({data}){
       {row.research.map(({market,label,paper,sports})=><div key={market} style={{marginTop:8}}>
         {row.venue==='kalshi'&&<div style={{borderTop:'1px solid #e2eae5',paddingTop:8}}>
           <strong>{label}</strong> &middot; {row.owner_state==='paused'?'Owner paused':market==='h2h'?row.status:'Paper only'}
-          <br/><small>{paper?.settled??'Unknown'} settled &middot; Paper ROI {stressPct(paper?.roi)} &middot; +2&cent; stress {stressPct(paper?.stressed_roi)}</small>
+          <br/><small>{paper?.settled??'Unknown'} settled &middot; After-fee paper ROI {stressPct(paper?.roi)} &middot; +1&cent; research {stressPct(row.market_evidence?.[market]?.stressed_roi)} &middot; +2&cent; research {stressPct(paper?.stressed_roi)}</small>
         </div>}
         <details><summary style={{cursor:'pointer',fontSize:14}}>{label} by sport &middot; paper research</summary>
           <small>+2&cent; scenario. Sport results do not control orders.</small>
@@ -56,7 +56,7 @@ export default function LivePilotOperations({data}){
     {row.model_version&&<details style={{marginTop:8}}><summary>Model version</summary><small>{row.model_version}</small></details>}
    </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
   </article>)}</div>
-  <p>Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
+  <p>New entries require positive after-fee paper ROI and a price at or below the reference. Both stress scenarios are research only. Entry policy status is not a confirmed bet. Owner pauses, account eligibility, fresh executable prices, fees and all betting limits still apply to every order. Existing positions continue to be managed.</p>
   <a href="https://sharpssignal-sports-backend.vercel.app/api/dashboard#readiness" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,background:'#145e4b',color:'white',fontWeight:600}}>Open strategy readiness →</a>
   <p><small>Owner sign-in required. Research validation continues separately. This summary is read-only and does not place bets or change approvals.</small></p>
 
