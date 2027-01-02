@@ -104,3 +104,15 @@ test('moneyline hold does not block approved lines or override the owner',()=>{
  row.owner_state='paused';
  assert.equal(check().markets.some(m=>m.enabled),false);
 });
+test('sport research is matched by exact model, stays read-only and expires',()=>{
+ const d=fixture(),report=d.strategy_review,r=report.admission_controls.rows[0];
+ r.owner_state='paused';
+ report.rows=[{...r,configured_for_live:true,market_evidence:{h2h:{paper:{settled:7}}},sport_market_evidence:[{sport:'basketball_nba',market:'h2h',performance:{settled:7}}]}];
+ const entry=now=>configurations(d,now).groups[0].entries[0];
+ assert.equal(entry(1000).status,'Owner paused');
+ assert.equal(entry(1000).research[0].sports.length,1);
+ assert.equal(entry(1000).research[1].sports.length,0);
+ assert.equal(entry(1200).research.length,0);
+ report.rows[0].model_version='other';
+ assert.equal(entry(1000).research.length,0);
+});

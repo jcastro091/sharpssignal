@@ -35,7 +35,24 @@ export default function LivePilotOperations({data}){
         </small>}
       </div>)}
     </div>}
-    {!row.markets?.length&&summary.evidenceCurrent&&Number.isFinite(row.market_stressed_roi)&&<small style={{display:'block',marginTop:6}}>Paper ROI after price stress {(100*row.market_stressed_roi).toFixed(2)}%</small>}
+    {row.research?.length>0&&<div style={{marginTop:10}}>
+      {row.venue==='kalshi'&&<small>Paper research only. Grading may use game scores as a proxy for settlement.</small>}
+      {row.research.map(({market,label,paper,sports})=><div key={market} style={{marginTop:8}}>
+        {row.venue==='kalshi'&&<div style={{borderTop:'1px solid #e2eae5',paddingTop:8}}>
+          <strong>{label}</strong> &middot; {row.owner_state==='paused'?'Owner paused':market==='h2h'?row.status:'Paper only'}
+          <br/><small>{paper?.settled??'Unknown'} settled &middot; Paper ROI {stressPct(paper?.roi)} &middot; +2&cent; stress {stressPct(paper?.stressed_roi)}</small>
+        </div>}
+        <details><summary style={{cursor:'pointer',fontSize:14}}>{label} by sport &middot; paper research</summary>
+          <small>+2&cent; scenario. Sport results do not control orders.</small>
+          {sports.map(({sport,performance:p})=><div key={sport} style={{padding:'6px 0',fontSize:13}}>
+            <b>{sport.split('_').slice(-1)[0].toUpperCase()}</b> &middot; {p.settled} settled{p.settled<10?' (small sample)':''}
+            <br/>Paper ROI {stressPct(p.roi)} &middot; +2&cent; {stressPct(p.stressed_roi)}
+          </div>)}
+          {!sports.length&&<p>No sport evidence available.</p>}
+        </details>
+      </div>)}
+    </div>}
+    {!row.research?.length&&!row.markets?.length&&summary.evidenceCurrent&&Number.isFinite(row.market_stressed_roi)&&<small style={{display:'block',marginTop:6}}>Paper ROI after price stress {(100*row.market_stressed_roi).toFixed(2)}%</small>}
     {row.model_version&&<details style={{marginTop:8}}><summary>Model version</summary><small>{row.model_version}</small></details>}
    </li>)}</ul>{!group.entries.length&&<p>Strategy configuration unavailable.</p>}
   </article>)}</div>
