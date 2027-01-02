@@ -93,3 +93,14 @@ test('missing switch, policy or account evidence cannot enable a strategy',()=>{
  const d=fixture();delete d.venues.kalshi.account_verified;
  assert.equal(configurations(d,1001).enabled,2);
 });
+
+test('moneyline hold does not block approved lines or override the owner',()=>{
+ const data=fixture(),row=data.strategy_review.admission_controls.rows[2];
+ row.new_entries_held=true;
+ row.market_status={h2h:'admission_price_stress_not_positive',spreads:'admission_strategy_following_ready_quote_safety_still_required'};
+ row.market_evidence={spreads:{settled:3,roi:.2,stressed_roi:.18,stress_cents:1}};
+ function check(){return configurations(data,1001).groups.find(g=>g.key==='polymarket_us').entries.find(r=>r.strategy==='C0'&&!r.model_name)}
+ assert.equal(check().status,'1 of 3 markets enabled');
+ row.owner_state='paused';
+ assert.equal(check().markets.some(m=>m.enabled),false);
+});
